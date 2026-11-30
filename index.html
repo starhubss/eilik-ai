@@ -171,10 +171,19 @@ function startListening() {
     speechSynthesis.speak(reply);
   };
 
-  recognition.onerror = function() {
-    document.getElementById("heard").textContent =
-      "I couldn't hear you. Please try again!";
-  };
+  recognition.onerror = function(event) {
+  document.getElementById("heard").textContent =
+    "Maple's microphone error: " + event.error;
+};
+
+recognition.onstart = function() {
+  document.getElementById("heard").textContent =
+    "Maple is listening. Speak now!";
+};
+
+recognition.onend = function() {
+  console.log("Maple stopped listening.");
+};
 
   recognition.start();
 }
