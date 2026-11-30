@@ -193,23 +193,32 @@ function startListening() {
   }
 }
 
+
 function speakMaple(text) {
   speechSynthesis.cancel();
 
+  const voices = speechSynthesis.getVoices();
+
+  // Try to find a natural-sounding English voice
+  const preferredVoice = voices.find(voice =>
+    /Samantha|Ava|Zoe|Allison/i.test(voice.name) &&
+    voice.lang.startsWith("en")
+  );
+
   const reply = new SpeechSynthesisUtterance(text);
+
+  if (preferredVoice) {
+    reply.voice = preferredVoice;
+  }
+
   reply.lang = "en-US";
-  reply.rate = 0.9;
-  reply.pitch = 1.2;
+  reply.rate = 0.92;
+  reply.pitch = 1.18;
   reply.volume = 1;
 
   reply.onstart = function() {
     document.getElementById("heard").textContent =
       "Maple is talking! ❤️";
-  };
-
-  reply.onerror = function(event) {
-    document.getElementById("heard").textContent =
-      "Voice error: " + event.error;
   };
 
   reply.onend = function() {
@@ -219,6 +228,7 @@ function speakMaple(text) {
 
   speechSynthesis.speak(reply);
 }
+
 
 function testVoice() {
   speakMaple("Hello! I'm Maple. Can you hear me?");
