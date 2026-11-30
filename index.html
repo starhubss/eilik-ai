@@ -163,13 +163,33 @@ function startListening() {
     document.getElementById("heard").textContent =
       "You said: " + words;
 
-    const reply = new SpeechSynthesisUtterance(
-      "Wheek wheek! I heard you say " + words
-    );
+    speechSynthesis.cancel();
 
-    reply.rate = 0.9;
-    speechSynthesis.speak(reply);
-  };
+const reply = new SpeechSynthesisUtterance(
+  "Wheek wheek! I heard you say " + words
+);
+
+reply.lang = "en-US";
+reply.rate = 0.9;
+reply.pitch = 1.2;
+reply.volume = 1;
+
+reply.onstart = function() {
+  document.getElementById("heard").textContent =
+    "Maple is talking! ❤️";
+};
+
+reply.onerror = function(event) {
+  document.getElementById("heard").textContent =
+    "Voice error: " + event.error;
+};
+
+reply.onend = function() {
+  document.getElementById("heard").textContent =
+    "Your turn! Talk to Maple again.";
+};
+
+speechSynthesis.speak(reply);
 
   recognition.onerror = function(event) {
   document.getElementById("heard").textContent =
