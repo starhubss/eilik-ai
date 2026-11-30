@@ -140,6 +140,7 @@ button {
 <button onclick="startListening()">🎤 Talk to Maple</button>
 <p id="heard">Tap the microphone and say hello!</p>
 
+
 <script>
 function startListening() {
   const SpeechRecognition =
@@ -147,16 +148,22 @@ function startListening() {
 
   if (!SpeechRecognition) {
     document.getElementById("heard").textContent =
-      "Sorry! Voice recognition isn't supported here.";
+      "Voice recognition is not supported.";
     return;
   }
 
   const recognition = new SpeechRecognition();
   recognition.lang = "en-US";
   recognition.continuous = false;
+  recognition.interimResults = false;
 
   document.getElementById("heard").textContent =
     "Maple is listening...";
+
+  recognition.onstart = function() {
+    document.getElementById("heard").textContent =
+      "Maple is listening. Speak now! ❤️";
+  };
 
   recognition.onresult = function(event) {
     const words = event.results[0][0].transcript;
@@ -164,62 +171,59 @@ function startListening() {
     document.getElementById("heard").textContent =
       "You said: " + words;
 
-    speechSynthesis.cancel();
+    const answer = "Wheek wheek! I heard you say " + words;
 
-const reply = new SpeechSynthesisUtterance(
-  "Wheek wheek! I heard you say " + words
-);
-
-reply.lang = "en-US";
-reply.rate = 0.9;
-reply.pitch = 1.2;
-reply.volume = 1;
-
-reply.onstart = function() {
-  document.getElementById("heard").textContent =
-    "Maple is talking! ❤️";
-};
-
-reply.onerror = function(event) {
-  document.getElementById("heard").textContent =
-    "Voice error: " + event.error;
-};
-
-reply.onend = function() {
-  document.getElementById("heard").textContent =
-    "Your turn! Talk to Maple again.";
-};
-
-speechSynthesis.speak(reply);
+    speakMaple(answer);
+  };
 
   recognition.onerror = function(event) {
-  document.getElementById("heard").textContent =
-    "Maple's microphone error: " + event.error;
-};
+    document.getElementById("heard").textContent =
+      "Microphone error: " + event.error;
+  };
 
-recognition.onstart = function() {
-  document.getElementById("heard").textContent =
-    "Maple is listening. Speak now!";
-};
+  recognition.onend = function() {
+    console.log("Maple stopped listening.");
+  };
 
-recognition.onend = function() {
-  console.log("Maple stopped listening.");
-};
-
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (error) {
+    document.getElementById("heard").textContent =
+      "Please wait and try again.";
+  }
 }
-  function testVoice() {
-  const message = new SpeechSynthesisUtterance(
-    "Hello! I'm Maple. Can you hear me?"
-  );
 
-  message.lang = "en-US";
-  message.volume = 1;
-  message.rate = 0.9;
-  message.pitch = 1.2;
+function speakMaple(text) {
+  speechSynthesis.cancel();
 
-  speechSynthesis.speak(message);
+  const reply = new SpeechSynthesisUtterance(text);
+  reply.lang = "en-US";
+  reply.rate = 0.9;
+  reply.pitch = 1.2;
+  reply.volume = 1;
+
+  reply.onstart = function() {
+    document.getElementById("heard").textContent =
+      "Maple is talking! ❤️";
+  };
+
+  reply.onerror = function(event) {
+    document.getElementById("heard").textContent =
+      "Voice error: " + event.error;
+  };
+
+  reply.onend = function() {
+    document.getElementById("heard").textContent =
+      "Your turn! Talk to Maple again.";
+  };
+
+  speechSynthesis.speak(reply);
+}
+
+function testVoice() {
+  speakMaple("Hello! I'm Maple. Can you hear me?");
 }
 </script>
+
 </body>
 </html>
