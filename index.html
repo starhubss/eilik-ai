@@ -136,6 +136,7 @@ button {
 
 <p id="message">Wheek wheek! I'm Maple! ❤️</p>
 
+<button onclick="testVoice()">🔊 Test Maple's voice</button>
 <button onclick="startListening()">🎤 Talk to Maple</button>
 <p id="heard">Tap the microphone and say hello!</p>
 
@@ -206,6 +207,18 @@ recognition.onend = function() {
 };
 
   recognition.start();
+}
+  function testVoice() {
+  const message = new SpeechSynthesisUtterance(
+    "Hello! I'm Maple. Can you hear me?"
+  );
+
+  message.lang = "en-US";
+  message.volume = 1;
+  message.rate = 0.9;
+  message.pitch = 1.2;
+
+  speechSynthesis.speak(message);
 }
 </script>
 </body>
