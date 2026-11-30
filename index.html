@@ -136,21 +136,47 @@ button {
 
 <p id="message">Wheek wheek! I'm Maple! ❤️</p>
 
-<button onclick="talk()">Say hello</button>
+<button onclick="startListening()">🎤 Talk to Maple</button>
+<p id="heard">Tap the microphone and say hello!</p>
 
 <script>
-function talk() {
-  const messages = [
-    "Wheek wheek! I missed you!",
-    "Do you have vegetables for me?",
-    "I'm happy you're here!",
-    "Let's spend time together!",
-    "Popcorn! Popcorn! Popcorn!",
-    "I love hanging out with you!"
-  ];
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  document.getElementById("message").textContent =
-    messages[Math.floor(Math.random() * messages.length)];
+  if (!SpeechRecognition) {
+    document.getElementById("heard").textContent =
+      "Sorry! Voice recognition isn't supported here.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+
+  document.getElementById("heard").textContent =
+    "Maple is listening...";
+
+  recognition.onresult = function(event) {
+    const words = event.results[0][0].transcript;
+
+    document.getElementById("heard").textContent =
+      "You said: " + words;
+
+    const reply = new SpeechSynthesisUtterance(
+      "Wheek wheek! I heard you say " + words
+    );
+
+    reply.rate = 0.9;
+    speechSynthesis.speak(reply);
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("heard").textContent =
+      "I couldn't hear you. Please try again!";
+  };
+
+  recognition.start();
 }
 </script>
 </body>
